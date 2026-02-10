@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطبخي الاحترافي</title>
+    <style>
+        :root { --main-color: #ff6b6b; --sec-color: #f7f1e3; --text: #2c3e50; }
+        body { font-family: 'Arial', sans-serif; margin: 0; background: var(--sec-color); color: var(--text); padding-bottom: 60px; }
+        header { background: var(--main-color); color: white; padding: 20px; text-align: center; border-radius: 0 0 20px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        /* القائمة السفلية للتنقل (أسهل للجوال) */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; }
+        .nav-item { text-decoration: none; color: var(--text); font-size: 12px; text-align: center; cursor: pointer; }
+        .nav-item i { display: block; font-size: 20px; margin-bottom: 3px; }
+
+        .page { display: none; padding: 20px; animation: fadeIn 0.5s; }
+        .active-page { display: block; }
+
+        .card { background: white; border-radius: 15px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .food-img { width: 100%; height: 150px; background: #ddd; border-radius: 10px; object-fit: cover; }
+        
+        .price { color: var(--main-color); font-weight: bold; font-size: 1.2rem; }
+        .btn { background: var(--main-color); color: white; border: none; padding: 10px 15px; border-radius: 8px; width: 100%; font-size: 1rem; cursor: pointer; margin-top: 10px; }
+        .prep-btn { background: #4b7bec; margin-top: 5px; }
+
+        /* ستايل طريقة التحضير */
+        .prep-box { display: none; background: #f1f2f6; padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 0.9rem; line-height: 1.6; border-right: 4px solid #4b7bec; }
+
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>👩‍🍳 مطبخي الشهي</h1>
+    <p>أكل بيتي.. طعم زمان</p>
+</header>
+
+<div id="home" class="page active-page">
+    <div class="card">
+        <h2>أهلاً بك! 👋</h2>
+        <p>اكتشفي ألذ الوصفات واطلبي مباشرة من البيت.</p>
+        <hr>
+        <p>📍 الموقع: الخرطوم - حي الزهور</p>
+        <p>📞 هاتف: 0912345678</p>
+    </div>
+</div>
+
+<div id="food" class="page">
+    <h2>🥘 قائمة الطعام</h2>
+    
+    <div class="card">
+        <h3>بيتزا منزلية</h3>
+        <p class="price">4,000 ج.س</p>
+        <button class="btn" onclick="addToCart('بيتزا منزلية', 4000)">إضافة للطلب 🛒</button>
+        <button class="btn prep-btn" onclick="togglePrep('prep1')">طريقة التحضير 📖</button>
+        <div id="prep1" class="prep-box">
+            <b>الخطوات:</b><br>
+            1. نخلط الدقيق والخميرة والماء.<br>
+            2. نترك العجينة تخمر 30 دقيقة.<br>
+            3. نضيف الصلصة والجبنة وندخلها الفرن.
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>كبسة دجاج</h3>
+        <p class="price">5,500 ج.س</p>
+        <button class="btn" onclick="addToCart('كبسة دجاج', 5500)">إضافة للطلب 🛒</button>
+        <button class="btn prep-btn" onclick="togglePrep('prep2')">طريقة التحضير 📖</button>
+        <div id="prep2" class="prep-box">
+            <b>الخطوات:</b><br>
+            1. نحمر البصل مع البهارات.<br>
+            2. نضيف الدجاج ثم الأرز والماء.<br>
+            3. نتركها على نار هادئة حتى النضج.
+        </div>
+    </div>
+</div>
+
+<div id="drinks" class="page">
+    <h2>🍹 المشروبات</h2>
+    <div class="card">
+        <h3>عصير مانجو طبيعي</h3>
+        <p class="price">1,500 ج.س</p>
+        <button class="btn" onclick="addToCart('عصير مانجو', 1500)">إضافة للطلب 🛒</button>
+    </div>
+</div>
+
+<div id="order" class="page">
+    <h2>🛒 طلباتك</h2>
+    <div class="card">
+        <div id="cart-list">السلة فارغة..</div>
+        <hr>
+        <h3>الإجمالي: <span id="total-price">0</span> ج.س</h3>
+        
+        <label>طريقة الدفع:</label>
+        <select id="pay-method" style="width:100%; padding:10px; margin:10px 0;">
+            <option>بنكك (تطبيق بنك الخرطوم)</option>
+            <option>كاش عند الاستلام</option>
+        </select>
+        
+        <button class="btn" style="background:#25D366;" onclick="sendToWhatsapp()">تأكيد الطلب (واتساب)</button>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <div class="nav-item" onclick="showPage('home')">🏠<br>الرئيسية</div>
+    <div class="nav-item" onclick="showPage('food')">🥘<br>الأكل</div>
+    <div class="nav-item" onclick="showPage('drinks')">🍹<br>المشروبات</div>
+    <div class="nav-item" onclick="showPage('order')">🛒<br>الطلب</div>
+</div>
+
+<script>
+    let cart = [];
+    let total = 0;
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(pageId).classList.add('active-page');
+    }
+
+    function togglePrep(id) {
+        let x = document.getElementById(id);
+        x.style.display = (x.style.display === "block") ? "none" : "block";
+    }
+
+    function addToCart(name, price) {
+        cart.push({name, price});
+        total += price;
+        updateCartUI();
+        alert("تمت إضافة " + name);
+    }
+
+    function updateCartUI() {
+        let list = document.getElementById('cart-list');
+        if(cart.length == 0) return;
+        list.innerHTML = cart.map(item => `<div>✅ ${item.name} - ${item.price} ج.س</div>`).join('');
+        document.getElementById('total-price').innerText = total;
+    }
+
+    function sendToWhatsapp() {
+        if(cart.length == 0) { alert("السلة فارغة!"); return; }
+        let items = cart.map(i => i.name).join(', ');
+        let pay = document.getElementById('pay-method').value;
+        let text = `طلب جديد من التطبيق:%0A- الأصناف: ${items}%0A- الإجمالي: ${total} ج.س%0A- طريقة الدفع: ${pay}`;
+        window.open(`https://wa.me/249123456789?text=${text}`); // غيري الرقم لرقمك
+    }
+</script>
+
+</body>
+</html>
